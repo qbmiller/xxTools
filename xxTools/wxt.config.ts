@@ -15,7 +15,7 @@ export default defineConfig({
     },
     name: "xxTools",
     description:
-      "侧边栏工具箱：知乎文章目录、公众号阅读增强、GitHub 勾选下载、挂起标签恢复、JSON 格式化、加解码。",
+      "侧边栏工具箱：知乎文章目录、公众号阅读增强、GitHub下载、挂起标签恢复、JSON 格式化、加解码。",
     minimum_chrome_version: "116",
     permissions: [
       "tabs",
@@ -25,6 +25,7 @@ export default defineConfig({
       "bookmarks",
       "alarms",
     ],
+    optional_permissions: ["clipboardRead"],
     host_permissions: [
       "https://api.github.com/*",
       "https://httpbin.org/*",

@@ -45,7 +45,7 @@ const recent = computed(() =>
     .map((id: string) => tools.find((tool) => tool.id === id))
     .filter((tool): tool is NonNullable<typeof tool> => !!tool),
 );
-function open(id: string) {
+async function open(id: string) {
   const tool = tools.find((tool) => tool.id === id);
   if (!tool) return;
   clearTimeout(noticeTimer);
@@ -57,6 +57,18 @@ function open(id: string) {
     return;
   }
   toolNotice.value = "";
+  if (tool.page) {
+    try {
+      const url = new URL(chrome.runtime.getURL(tool.page));
+      if (tool.id === "image-merge")
+        url.searchParams.set("draft", crypto.randomUUID());
+      await chrome.tabs.create({ url: url.href });
+      recordUse(id);
+    } catch {
+      toolNotice.value = "无法打开工具标签页，请重试";
+    }
+    return;
+  }
   activeId.value = id;
   if (!visited.value.includes(id)) visited.value.push(id);
   recordUse(id);

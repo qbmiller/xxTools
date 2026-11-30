@@ -7,7 +7,7 @@ const component = shallowRef();
 function load() {
   failed.value = false;
   component.value = defineAsyncComponent({
-    loader: tools.find((tool) => tool.id === props.id)!.load,
+    loader: tools.find((tool) => tool.id === props.id)!.load!,
     timeout: 15000,
   });
 }

@@ -146,7 +146,7 @@ window.addEventListener(
     <header class="app-header">
       <div class="brand">
         <span class="brand-mark">↓</span
-        ><span>xxTools<small>GitHub 勾选下载</small></span>
+        ><span>xxTools<small>GitHub下载</small></span>
       </div>
       <span class="local-badge">本机打包 ZIP</span>
     </header>

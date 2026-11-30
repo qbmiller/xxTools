@@ -69,7 +69,7 @@ async function save(key: keyof typeof settings.value, event: Event) {
 <template>
   <div class="setting-card">
     <label for="github-selection-enabled">
-      <strong>启用 GitHub 勾选下载</strong>
+      <strong>启用 GitHub下载</strong>
       <small
         >关闭后移除网页上的勾选框和下载浮栏。更新扩展后请刷新仓库页。</small
       >

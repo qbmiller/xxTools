@@ -7,7 +7,7 @@ defineEmits<{ open: [id: string]; favorite: [id: string] }>();
   <article class="tool-card">
     <button
       class="tool-open"
-      :title="`${tool.title}${tool.comingSoon ? '（开发中）' : ''} · ${tool.description}`"
+      :title="`${tool.title}${tool.comingSoon ? '（开发中）' : ''} · ${tool.description}${tool.page ? ' · 在新标签页打开' : ''}`"
       @click="$emit('open', tool.id)"
     >
       <span class="tool-icon" :class="tool.id">{{ tool.icon }}</span><span
@@ -19,6 +19,7 @@ defineEmits<{ open: [id: string]; favorite: [id: string] }>();
           ></strong
         ><small>{{ tool.description }}</small></span
       >
+      <span v-if="tool.page" aria-hidden="true">↗</span>
     </button>
     <button
       class="favorite-button"

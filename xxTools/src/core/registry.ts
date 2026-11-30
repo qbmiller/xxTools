@@ -1,6 +1,6 @@
 import type { Component } from "vue";
 
-export interface ToolDefinition {
+interface ToolMetadata {
   id: string;
   title: string;
   description: string;
@@ -9,9 +9,23 @@ export interface ToolDefinition {
   keywords: string[];
   processing: "local" | "network";
   comingSoon?: boolean;
-  load: () => Promise<{ default: Component }>;
 }
+export type ToolDefinition = ToolMetadata &
+  (
+    | { load: () => Promise<{ default: Component }>; page?: never }
+    | { page: `${string}.html`; load?: never }
+  );
 export const tools: ToolDefinition[] = [
+  {
+    id: "image-merge",
+    title: "图片拼接",
+    description: "拼图模板 / 横向或纵向长图",
+    category: "图片",
+    icon: "▥",
+    keywords: ["拼接", "合并", "拼图", "长图", "图片", "image", "merge"],
+    processing: "local",
+    page: "image-merge.html",
+  },
   {
     id: "image-compress",
     title: "图片压缩",
@@ -170,8 +184,18 @@ export const tools: ToolDefinition[] = [
     load: () => import("../tools/wechat-reader/ToolView.vue"),
   },
   {
+    id: "github-enhance",
+    title: "GitHub页面增强",
+    description: "显示仓库大小、更新状态和快捷链接",
+    category: "开发",
+    icon: "↗",
+    keywords: ["github", "仓库", "大小", "活跃度", "fork"],
+    processing: "local",
+    load: () => import("../tools/github-enhance/ToolView.vue"),
+  },
+  {
     id: "github-download",
-    title: "GitHub 勾选下载",
+    title: "GitHub下载",
     description: "选中文件与文件夹，打包下载 ZIP",
     category: "开发",
     icon: "↓",

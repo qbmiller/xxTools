@@ -1,0 +1,37 @@
+import { installGitHubEnhancement } from "../src/tools/github-enhance/enhancement";
+
+export default defineContentScript({
+  matches: ["https://github.com/*"],
+  runAt: "document_idle",
+  async main(ctx) {
+    let dispose: (() => void) | undefined;
+    let changed = false;
+    const update = (value: unknown) => {
+      if (ctx.isInvalid) return;
+      if (value !== false) {
+        dispose ??= installGitHubEnhancement();
+      } else {
+        dispose?.();
+        dispose = undefined;
+      }
+    };
+    const onMessage = (message: { type?: string; enabled?: boolean }) => {
+      if (message?.type !== "toolbox.github-enhance-update") return;
+      changed = true;
+      update(message.enabled);
+    };
+
+    chrome.runtime.onMessage.addListener(onMessage);
+    ctx.onInvalidated(() => {
+      chrome.runtime.onMessage.removeListener(onMessage);
+      dispose?.();
+    });
+
+    const settings = await chrome.runtime
+      .sendMessage({
+        type: "toolbox.github-enhance-settings",
+      })
+      .catch(() => null);
+    if (!changed && settings) update(settings.enabled);
+  },
+});

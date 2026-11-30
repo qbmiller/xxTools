@@ -26,7 +26,7 @@ xxTools 是一个 Chrome 浏览器扩展，把图片处理、开发辅助、书�
 
 不用为几个文件下载整个仓库。打开 GitHub 仓库，勾选文件或文件夹，点击「下载 ZIP」，在独立任务页完成下载和本机打包。私有仓库或 API 限流时，可配置具有相应读取权限的 Token。
 
-![GitHub 勾选下载示意：选择文件和文件夹，打开任务页，本机打包为 ZIP](docs/homepage/github-download.png)
+![GitHub下载示意：选择文件和文件夹，打开任务页，本机打包为 ZIP](docs/homepage/github-download.png)
 
 ## 阅读：长文章，也能有条理
 
