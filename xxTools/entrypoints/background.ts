@@ -1,4 +1,4 @@
-import { registerGitHubEnhancement } from "../src/features/github-enhance";
+import { registerGitHubNotifications } from "../src/features/github-notifications";
 import { removeTabDrafts } from "../src/tools/image-merge/drafts";
 import { registerUnsuspend } from "../src/features/unsuspend.mjs";
 import { registerPreferences } from "../src/features/preferences.mjs";
@@ -23,7 +23,7 @@ export default defineBackground(() => {
   registerWeChatReader(chrome);
   registerZhihuReader(chrome);
   registerGitHubSelectionSettings(chrome);
-  registerGitHubEnhancement(chrome);
+  registerGitHubNotifications(chrome);
   registerBookmarkTrash(chrome);
   chrome.tabs.onRemoved.addListener((tabId) => {
     void removeTabDrafts(tabId).catch((error) =>

@@ -1,4 +1,4 @@
-import { installGitHubEnhancement } from "../src/tools/github-enhance/enhancement";
+import { installGitHubNotifications } from "../src/tools/github-notifications/notifications.mjs";
 
 export default defineContentScript({
   matches: ["https://github.com/*"],
@@ -9,14 +9,19 @@ export default defineContentScript({
     const update = (value: unknown) => {
       if (ctx.isInvalid) return;
       if (value !== false) {
-        dispose ??= installGitHubEnhancement();
+        dispose ??= installGitHubNotifications((repo: string) =>
+          chrome.runtime.sendMessage({
+            type: "toolbox.github-notifications-repo",
+            repo,
+          }),
+        );
       } else {
         dispose?.();
         dispose = undefined;
       }
     };
     const onMessage = (message: { type?: string; enabled?: boolean }) => {
-      if (message?.type !== "toolbox.github-enhance-update") return;
+      if (message?.type !== "toolbox.github-notifications-update") return;
       changed = true;
       update(message.enabled);
     };
@@ -29,7 +34,7 @@ export default defineContentScript({
 
     const settings = await chrome.runtime
       .sendMessage({
-        type: "toolbox.github-enhance-settings",
+        type: "toolbox.github-notifications-settings",
       })
       .catch(() => null);
     if (!changed && settings) update(settings.enabled);

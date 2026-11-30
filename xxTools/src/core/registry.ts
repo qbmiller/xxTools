@@ -184,14 +184,14 @@ export const tools: ToolDefinition[] = [
     load: () => import("../tools/wechat-reader/ToolView.vue"),
   },
   {
-    id: "github-enhance",
-    title: "GitHub页面增强",
-    description: "显示仓库大小、更新状态和快捷链接",
+    id: "github-notifications",
+    title: "GitHub通知增强",
+    description: "通知仓库卡片、Star 和 Fork 快捷入口",
     category: "开发",
     icon: "↗",
-    keywords: ["github", "仓库", "大小", "活跃度", "fork"],
+    keywords: ["github", "仓库", "通知", "star", "fork"],
     processing: "local",
-    load: () => import("../tools/github-enhance/ToolView.vue"),
+    load: () => import("../tools/github-notifications/ToolView.vue"),
   },
   {
     id: "github-download",
@@ -244,6 +244,16 @@ tools.push({
   processing: "local",
   load: () => import("../tools/password-generator/ToolView.vue"),
 });
+tools.push({
+  id: "unit-convert",
+  title: "单位换算",
+  description: "长度、重量、温度等八组单位互转",
+  category: "其他",
+  icon: "📊",
+  keywords: ["unit", "长度", "重量", "面积", "体积", "压力", "功率", "温度", "时间", "角度", "电容", "电荷", "速度"],
+  processing: "local",
+  page: "unit-convert.html",
+});
 // 只登记入口，不加载尚未实现的引擎，也不申请额外权限。
 const plannedTools = [
   ["ocr", "OCR", "图片文字识别", "图片", "🔍"],
@@ -259,7 +269,6 @@ const plannedTools = [
   ["translate", "翻译", "划词 / 整页多语互译", "AI", "🌐"],
   ["text-polish", "文本润色", "清理空行与冗余空格", "AI", "✨"],
   ["screen-capture", "网页截图/录屏", "整页 / 区域截图与录屏", "设计", "📸"],
-  ["unit-convert", "单位换算", "长度 / 重量 / 温度 / 数据", "其他", "📊"],
 ] as const;
 for (const [id, title, description, category, icon] of plannedTools) {
   tools.push({
