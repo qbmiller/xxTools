@@ -31,6 +31,7 @@
             repoSize: 'Repository size:',
             repoDes: 'Description:',
             repoLang: 'Primary language:',
+            repoLanguages: 'Languages',
             repoCreated: 'Created:',
             repoUpdated: 'Updated:',
             repoPushed: 'Pushed:',
@@ -64,6 +65,7 @@
             repoSize: '仓库大小：',
             repoDes: '仓库简介：',
             repoLang: '主要语言：',
+            repoLanguages: '开发语言',
             repoPage: '主页：',
             forkList: 'forkList',
             repoTotal: '统计：',
@@ -388,6 +390,29 @@
         #github-project-info .repo-status {
             color: var(--fgColor-muted, #59636e);
             font-size: 14px;
+        }
+        #github-project-info .repo-languages { width: 100%; }
+        #github-project-info .repo-language-bar {
+            display: flex;
+            height: 8px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 6px 0;
+        }
+        #github-project-info .repo-language-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px 12px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        #github-project-info .repo-language-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 5px;
         }
         #github-project-info .loading, #github-project-info .error { padding: 4px; margin: 0; font-size: 15px; }
         #github-project-info a { color: var(--fgColor-accent, #0969da); }
@@ -838,7 +863,23 @@
         const info = appendText(columns, 'div', '', 'repo-details');
         if (data.license?.name) appendText(info, 'span', `${t.repoLicense}${data.license.name}`);
         if (data.homepage) appendLink(info, t.repoPage + data.homepage, data.homepage);
-        if (data.language) appendText(info, 'span', `${t.repoLang}${data.language}`);
+        if (data.languages?.length) {
+            const languages = appendText(info, 'section', '', 'repo-languages');
+            appendText(languages, 'strong', t.repoLanguages);
+            const bar = appendText(languages, 'div', '', 'repo-language-bar');
+            bar.setAttribute('aria-hidden', 'true');
+            const list = appendText(languages, 'ul', '', 'repo-language-list');
+            for (const { name, percentage, color } of data.languages) {
+                const segment = appendText(bar, 'span', '');
+                segment.style.flex = `${percentage} 1 0px`;
+                segment.style.backgroundColor = color;
+                const item = appendText(list, 'li', '');
+                appendText(item, 'span', '', 'repo-language-dot').style.backgroundColor = color;
+                appendText(item, 'span', `${name} ${percentage}%`);
+            }
+        } else if (data.language) {
+            appendText(info, 'span', `${t.repoLang}${data.language}`);
+        }
         if (data.updated_at && Number.isFinite(Date.parse(data.updated_at))) {
             appendText(info, 'span', `${t.repoUpdated}${new Date(data.updated_at).toLocaleString()}`);
         }
@@ -851,6 +892,20 @@
         const promise = Promise.resolve().then(load).finally(() => projectInfoRequests.delete(key));
         projectInfoRequests.set(key, promise);
         return promise;
+    }
+
+    function requestProjectLanguages(repoKey) {
+        return sharedProjectRequest(`languages:${repoKey}`, async () => {
+            const response = await fetch(`/${repoKey}/_sidebar/languages`, {
+                credentials: 'same-origin',
+                headers: { Accept: 'application/json', 'GitHub-Verified-Fetch': 'true' },
+                signal: AbortSignal.timeout(10000)
+            });
+            if (!response.ok) throw new Error(`Languages ${response.status}`);
+            const { languages } = await response.json();
+            return languages.filter(item => item && typeof item.name === 'string' &&
+                Number.isFinite(item.percentage) && item.percentage >= 0 && item.percentage <= 100);
+        });
     }
 
     // REST 只用于按需补充语言、更新时间，或同源内部接口不可用时回退。
@@ -917,6 +972,15 @@
             data = await requestProject(repoKey);
             if (!current()) return;
             updateProjectInfo(data);
+            if (!data.languages) {
+                const languages = await requestProjectLanguages(repoKey).catch(() => null);
+                if (!current()) return;
+                if (languages) {
+                    data = { ...data, languages };
+                    projectInfoCache.set(repoKey, { data, timestamp: Date.now() });
+                    updateProjectInfo(data);
+                }
+            }
             if (details && !data.detailsLoaded) {
                 const button = document.querySelector('#github-project-info button');
                 if (button) { button.disabled = true; button.textContent = t.loading; }
