@@ -52,7 +52,7 @@ save("overview") {
     }
 }
 save("github-download") {
-    base("02","GitHub 勾选下载","只想下载几个文件？勾上就行。","文件和文件夹可以一起选，读取仓库内容，在本机打成 ZIP。")
+    base("02","GitHub下载","只想下载几个文件？勾上就行。","文件和文件夹可以一起选，读取仓库内容，在本机打成 ZIP。")
     chrome(70,345,950,460,"GitHub / 示例仓库")
     text("选择你需要的内容",110,412,27,ink,true)
     for (i,t) in ["src / components","docs / guides","README.md","package.json"].enumerated() {

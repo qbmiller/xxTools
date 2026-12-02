@@ -291,6 +291,11 @@ onUnmounted(() => {
             <span class="brand-mark">xx</span
             ><strong>xxTools · 浏览器工具箱</strong
             ><span>2.3.0 · 一点点，积攒顺手的工具</span>
+            <a
+              href="https://github.com/qbmiller/xxTools"
+              target="_blank"
+              rel="noopener noreferrer"
+            >项目主页</a>
           </div>
         </section>
       </template>

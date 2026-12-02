@@ -694,9 +694,14 @@ textarea {
   font-size: 12px;
   font-weight: 500;
 }
-.about-card > span:last-child {
+.about-card > span:not(.brand-mark) {
   font-size: 10px;
   color: #a1ac97;
+}
+.about-card a {
+  color: #416f51;
+  font-size: 12px;
+  text-decoration: underline;
 }
 @media (min-width: 600px) {
   main {
