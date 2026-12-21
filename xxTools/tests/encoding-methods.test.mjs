@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   convertEncoding,
+  decodeWithDetection,
   encodeBase32,
   decodeBase32,
   methods,
@@ -116,4 +117,55 @@ test("非法字节、编码位、转义和不支持的方式均给出错误", ()
   assert.throws(() => convertEncoding("?", "base", true, { base: "62" }));
   assert.throws(() => convertEncoding("a", "base", false, { base: "99" }));
   assert.throws(() => convertEncoding("a", "unknown"));
+});
+
+test("选错方式时，解码失败或原样返回均可识别其他格式", () => {
+  for (const [id, detected, options] of [
+    ["url", "URL"],
+    ["unicode", "Unicode"],
+    ["native", "ASCII / Native"],
+    ["utf8", "UTF-8"],
+    ["hex", "Hex"],
+    ["base64", "Base64"],
+    ["base32", "Base32"],
+    ["base", "Base58", { base: "58" }],
+    ["base", "Base62", { base: "62" }],
+  ]) {
+    const value = "A雷霆😀";
+    const encoded = convertEncoding(value, id, false, options);
+    for (const selected of ["url", "hex", "unicode"]) {
+      if (
+        selected === id ||
+        (id === "native" && selected === "unicode") ||
+        (id === "utf8" && selected === "hex")
+      )
+        continue;
+      assert.deepEqual(decodeWithDetection(encoded, selected), {
+        value,
+        detected,
+      });
+    }
+    assert.deepEqual(decodeWithDetection(encoded, id, options), {
+      value,
+      detected: null,
+    });
+  }
+});
+
+test("优先保留兼容解码，无法识别时保留原结果或错误", () => {
+  assert.deepEqual(decodeWithDetection("%E9%9B%B7%E9%9C%86", "base64"), {
+    value: "雷霆",
+    detected: "URL",
+  });
+  assert.deepEqual(decodeWithDetection("e4b8ad", "base", { base: "16" }), {
+    value: "中",
+    detected: null,
+  });
+  for (const value of ["", "普通文本", "hello", "a+b", "AA=="])
+    assert.deepEqual(decodeWithDetection(value, "url"), {
+      value,
+      detected: null,
+    });
+  assert.throws(() => decodeWithDetection("%ZZ", "url"), /URL 编解码失败/);
+  assert.throws(() => decodeWithDetection("???", "hex"), /十六进制/);
 });

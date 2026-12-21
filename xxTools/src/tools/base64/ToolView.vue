@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import ResultPanel from "../../components/ResultPanel.vue";
-import { methods, convertEncoding } from "./methods.mjs";
+import { methods, convertEncoding, decodeWithDetection } from "./methods.mjs";
 const input = ref("");
 const result = ref("");
 const error = ref("");
+const alternative = ref<{ detected: string; value: string } | null>(null);
 const method = ref("base64");
 const urlSafe = ref(false);
 const base = ref("58");
@@ -16,17 +17,32 @@ const showUrlSafe = computed(
     method.value === "base64" ||
     (method.value === "base" && base.value === "64"),
 );
+watch([input, method, base, urlSafe], () => {
+  alternative.value = null;
+});
 watch([method, base, urlSafe], () => {
   result.value = "";
   error.value = "";
 });
 function run(decode: boolean) {
+  alternative.value = null;
+  error.value = "";
+  const options = { urlSafe: urlSafe.value, base: base.value };
   try {
-    result.value = convertEncoding(input.value, method.value, decode, {
-      urlSafe: urlSafe.value,
-      base: base.value,
-    });
-    error.value = "";
+    if (decode) {
+      const { value, detected } = decodeWithDetection(
+        input.value,
+        method.value,
+        options,
+      );
+      if (detected) {
+        alternative.value = { detected, value };
+        return;
+      }
+      result.value = value;
+    } else {
+      result.value = convertEncoding(input.value, method.value, false, options);
+    }
   } catch (cause) {
     result.value = "";
     error.value = cause instanceof Error ? cause.message : "转换失败。";
@@ -107,6 +123,12 @@ function run(decode: boolean) {
   </div>
   <p v-if="error" class="error-message" role="alert">{{ error }}</p>
   <ResultPanel :value="result" />
+  <div v-if="alternative" role="status">
+    <p class="error-message">
+      识别为 {{ alternative.detected }} 编码，解码结果为
+    </p>
+    <ResultPanel :value="alternative.value" label="自动解码结果" />
+  </div>
 </template>
 <style scoped>
 .encoding-methods {

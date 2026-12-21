@@ -234,3 +234,56 @@ export function convertEncoding(
       throw new Error("不支持的编解码方式。");
   }
 }
+
+// Unicode 与 Native、Hex 与 UTF-8 共用解码器，按输入写法选择提示名称。
+function detectEncoding(text) {
+  const compact = text.replace(/\s/g, "");
+  const candidates = [];
+  if (/%[\da-f]{2}/i.test(text)) candidates.push(["url", "URL"]);
+  if (/\\u/.test(text)) {
+    const mixed = text.replace(/\\u[\da-f]{4}/gi, "");
+    candidates.push([
+      "unicode",
+      mixed && !text.includes("\\u{") ? "ASCII / Native" : "Unicode",
+    ]);
+  }
+  if (/^(?:(?:0x|\\x)?[\da-f]{2})+$/i.test(compact))
+    candidates.push(["hex", /\\x/i.test(text) ? "UTF-8" : "Hex"]);
+  if (compact.length >= 4) {
+    candidates.push(["base64", /[-_]/.test(compact) ? "Base64URL" : "Base64"]);
+    candidates.push(["base32", "Base32"]);
+    if (/^[a-z0-9]+$/i.test(text.trim()))
+      candidates.push(["base", "Base58", "58"], ["base", "Base62", "62"]);
+  }
+  for (const [id, label, base] of candidates) {
+    try {
+      const value = convertEncoding(text, id, true, { base });
+      if (
+        value !== text &&
+        value.trim() &&
+        !/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]/.test(value)
+      )
+        return { value, detected: label };
+    } catch {
+      // 字符集可能重叠，继续尝试其他格式。
+    }
+  }
+  return null;
+}
+
+export function decodeWithDetection(text, method, options = {}) {
+  let value;
+  try {
+    value = convertEncoding(text, method, true, options);
+  } catch (error) {
+    const alternative = detectEncoding(text);
+    if (alternative) return alternative;
+    throw error;
+  }
+  // URL 和 Unicode 在没有相应转义时会原样返回。
+  if (value === text) {
+    const alternative = detectEncoding(text);
+    if (alternative) return alternative;
+  }
+  return { value, detected: null };
+}

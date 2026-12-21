@@ -257,7 +257,7 @@ onUnmounted(() => {
     <div class="page-heading">
       <span class="eyebrow">浏览器收藏 · 随时找回</span>
       <div class="bookmark-title">
-        <h1>收藏的，随手打开。</h1>
+        <h1>收藏夹整理，分组等</h1>
         <div class="bookmark-heading-actions">
           <label
             v-if="mode !== 'trash'"
