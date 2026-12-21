@@ -26,16 +26,26 @@ export function registerUnsuspend(api) {
       restoring.delete(tabId);
     }
   }
-  // 必须同步注册，service worker 冷启动时才能捕获唤醒事件。
+  // 关闭相邻标签也会触发激活和加载。已有标签只能从侧栏手动恢复。
+  // 新建前台标签有时要等首次 URL 更新后才有地址。
+  const awaitingUrl = new Map();
   api.tabs.onCreated.addListener((tab) => {
-    if (tab.active) void restore(tab.id);
+    if (!tab.active) return;
+    if (tab.pendingUrl || tab.url) void restore(tab.id);
+    else awaitingUrl.set(tab.id, tab.windowId);
+  });
+  api.tabs.onActivated.addListener(({ tabId, windowId }) => {
+    for (const [id, owner] of awaitingUrl) {
+      if (owner === windowId && id !== tabId) awaitingUrl.delete(id);
+    }
   });
   api.tabs.onUpdated.addListener((id, info, tab) => {
-    if (tab.active && (info.url || info.status === "loading")) void restore(id);
+    if (!awaitingUrl.has(id)) return;
+    if (!tab.active || info.url || info.status === "complete")
+      awaitingUrl.delete(id);
+    if (tab.active && info.url) void restore(id);
   });
-  api.tabs.onActivated.addListener(({ tabId }) => {
-    void restore(tabId);
-  });
+  api.tabs.onRemoved.addListener((id) => awaitingUrl.delete(id));
 
   api.runtime.onMessage.addListener((message, sender, respond) => {
     if (

@@ -43,7 +43,7 @@ async function openTarget() {
   <div class="setting-card">
     <label for="tab-restore-enabled"
       ><strong>自动恢复当前挂起标签</strong>
-      <small>关闭后不再自动恢复，仍可手动点击恢复。</small></label
+      <small>仅自动恢复新建的前台标签。已有标签请点击下方按钮恢复。</small></label
     >
     <input
       id="tab-restore-enabled"

@@ -1,3 +1,4 @@
+import { env } from "node:process";
 import { defineConfig } from "wxt";
 
 export default defineConfig({
@@ -9,6 +10,7 @@ export default defineConfig({
     },
   }),
   manifest: {
+    ...(env.XXTOOLS_RELEASE_VERSION && { version: env.XXTOOLS_RELEASE_VERSION }),
     content_security_policy: {
       extension_pages:
         "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'",

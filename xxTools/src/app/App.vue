@@ -15,6 +15,7 @@ import {
   toggleFavorite,
 } from "../core/storage";
 
+const extensionVersion = chrome.runtime.getManifest().version;
 const section = ref("工具箱");
 const query = ref("");
 const category = ref("全部");
@@ -264,7 +265,7 @@ onUnmounted(() => {
             <label for="auto-restore"
               ><strong>自动恢复当前挂起标签</strong
               ><small
-                >打开、选中或刷新时恢复；其他后台标签保持挂起。</small
+                >仅自动恢复新建的前台标签。已有标签请在「挂起标签恢复」中手动恢复。</small
               ></label
             ><input
               id="auto-restore"
@@ -290,7 +291,7 @@ onUnmounted(() => {
           <div class="about-card">
             <span class="brand-mark">xx</span
             ><strong>xxTools · 浏览器工具箱</strong
-            ><span>2.3.0 · 一点点，积攒顺手的工具</span>
+            ><span>{{ extensionVersion }} · 一点点，积攒顺手的工具</span>
             <a
               href="https://github.com/qbmiller/xxTools"
               target="_blank"
