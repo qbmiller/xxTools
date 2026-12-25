@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { previewKey, previewUrl } from "../src/tools/file-preview/settings.mjs";
 import {
   previewFormat,
   renderMarkdown,
@@ -34,4 +35,18 @@ test("保留相对链接，禁用原始 HTML 和脚本链接", () => {
   );
   assert.match(html, /href="\.\/next.md"/);
   assert.doesNotMatch(html, /<script|href="javascript:/);
+});
+
+test("两种预览独立开关，只打开对应格式的文件直链", () => {
+  assert.notEqual(previewKey("Markdown"), previewKey("JSON"));
+  const guide = "https://iotdb.apache.org/guide.md?raw=1#step";
+  assert.equal(previewUrl(guide, "Markdown"), guide);
+  assert.equal(previewUrl(guide, "JSON"), null);
+  assert.equal(
+    previewUrl("file:///tmp/test.json", "JSON"),
+    "file:///tmp/test.json",
+  );
+  assert.equal(previewUrl("javascript:alert(1)//a.md", "Markdown"), null);
+  assert.equal(previewUrl("https://example.com/?a=.json", "JSON"), null);
+  assert.equal(previewUrl("abc", "JSON"), null);
 });

@@ -1,9 +1,8 @@
-import { previewFormat, renderMarkdown } from "./format.mjs";
+import { renderMarkdown } from "./format.mjs";
 import { formatJson } from "../../core/transforms.mjs";
 import styles from "./preview.css?inline";
 
-export function installPreview(loadMermaid) {
-  const format = previewFormat(location.pathname, document.contentType);
+export function installPreview(format, loadMermaid) {
   const original = document.body.querySelector(":scope > pre");
   if (!format || !original) return;
   const source = original.textContent;
