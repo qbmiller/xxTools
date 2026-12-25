@@ -55,7 +55,8 @@ xxTools 是一个 Chrome 浏览器扩展，把图片处理、开发辅助、书�
 
 - **本机处理**：图片、格式化、配置转换、编解码、二维码、密码生成等工具不上传输入；书签管理使用浏览器原有书签，编辑会影响真实书签，并遵循浏览器的同步设置。
 - **按需联网**：GitHub 下载通过 `api.github.com` 读取内容；DNS 查询向 Cloudflare DNS-over-HTTPS 发送待查域名；请求头工具请求 `httpbin.org`，展示的是这次扩展请求的请求头。
-- **指定站点增强**：网页增强作用于 GitHub、知乎专栏和公众号文章，不申请全站访问权限。阅读增强在文章页内处理；放大图片仍会请求文章原有图片来源。
+- **文件预览**：直接打开 Markdown 或 JSON 文件即可查看排版，Markdown 中的 `mermaid` 代码块会就地显示为图表。跨站预览需要网站访问权限，本地文件需在扩展详情中开启「允许访问文件网址」。
+- **指定站点增强**：网页增强作用于 GitHub、知乎专栏和公众号文章。阅读增强在文章页内处理；放大图片仍会请求文章原有图片来源。
 - **边界明确**：JWT 工具仅解析、不验证签名；书签回收站只记录在 xxTools 内删除的内容；挂起标签恢复只处理当前标签。
 
 ## 从源码运行
@@ -118,3 +119,4 @@ bash rebuild-git-short-history.sh \
 
 
 <img width="1114" alt="image" src="https://github.com/user-attachments/assets/c6f57413-b3e7-4fd7-be87-e4874b920415">
+参考  https://github.com/cheechang/BookmarkOrganizer/blob/main/README.zh-CN.md

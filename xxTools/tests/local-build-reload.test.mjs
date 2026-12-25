@@ -15,7 +15,7 @@ test("只对完整的新构建重载，后台闹钟可在休眠后再次检查",
     },
   };
   registerLocalBuildReload(api, "current", async (url, options) => {
-    assert.equal(url, "chrome-extension://test/__local_build.json");
+    assert.equal(url, "chrome-extension://test/local-build.json");
     assert.equal(options.cache, "no-store");
     if (missing) throw new Error("构建文件暂时缺失");
     return { ok: true, json: async () => marker };

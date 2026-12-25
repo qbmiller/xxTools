@@ -256,7 +256,7 @@ onUnmounted(() => {
         >
           <ToolHost :id="id" />
         </section>
-        <BookmarkView v-if="!activeId && section === '收藏夹'" />
+        <BookmarkView v-if="!activeId && section === '收藏夹/Tab'" />
         <section v-if="!activeId && section === '设置'" class="settings">
           <span class="eyebrow">使用偏好 · 由你决定</span>
           <h1>按你的习惯来。</h1>
@@ -306,7 +306,7 @@ onUnmounted(() => {
         v-for="(icon, name) in {
           工具箱: '▦',
           我的工具: '☆',
-          收藏夹: '▱',
+          '收藏夹/Tab': '▱',
           设置: '⚙',
         }"
         :key="name"

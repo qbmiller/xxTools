@@ -431,6 +431,7 @@ kbd {
   backdrop-filter: blur(12px);
 }
 .bottom-nav button {
+  white-space: nowrap;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -716,5 +717,13 @@ textarea {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+  }
+}
+
+@media (max-width: 400px) {
+  .bottom-nav button {
+    flex-direction: column;
+    gap: 3px;
+    padding: 5px 0;
   }
 }

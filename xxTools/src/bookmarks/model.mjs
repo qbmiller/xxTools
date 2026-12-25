@@ -47,7 +47,7 @@ export function searchBookmarks(bookmarks, query) {
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   return bookmarks.filter((item) =>
     terms.every((term) =>
-      [item.title, item.url, ...item.folders]
+      [item.title, item.url, ...(item.folders ?? [])]
         .join(" ")
         .toLowerCase()
         .includes(term),

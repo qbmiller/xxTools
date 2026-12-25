@@ -1,3 +1,4 @@
+import { createRequire } from "node:module";
 import { env } from "node:process";
 import { defineConfig } from "wxt";
 
@@ -9,8 +10,26 @@ export default defineConfig({
       exclude: ["@jsquash/jpeg", "@jsquash/webp", "@jsquash/oxipng"],
     },
   }),
+  hooks: {
+    "build:publicAssets"(_, files) {
+      files.push({
+        absoluteSrc: createRequire(import.meta.url).resolve(
+          "mermaid/dist/mermaid.min.js",
+        ),
+        relativeDest: "mermaid.min.js",
+      });
+    },
+  },
   manifest: {
-    ...(env.XXTOOLS_RELEASE_VERSION && { version: env.XXTOOLS_RELEASE_VERSION }),
+    web_accessible_resources: [
+      {
+        resources: ["mermaid.min.js"],
+        matches: ["*://*/*", "file:///*"],
+      },
+    ],
+    ...(env.XXTOOLS_RELEASE_VERSION && {
+      version: env.XXTOOLS_RELEASE_VERSION,
+    }),
     content_security_policy: {
       extension_pages:
         "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'",

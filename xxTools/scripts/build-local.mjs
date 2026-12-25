@@ -14,7 +14,7 @@ execFileSync("npm", ["run", "build"], {
   env: { ...env, VITE_XXTOOLS_LOCAL_BUILD_ID: id },
   stdio: "inherit",
 });
-const marker = new URL("../.output/chrome-mv3/__local_build.json", import.meta.url);
+const marker = new URL("../.output/chrome-mv3/local-build.json", import.meta.url);
 const temporary = new URL(`${marker.href}.tmp`);
 writeFileSync(temporary, JSON.stringify({ id }));
 renameSync(temporary, marker);

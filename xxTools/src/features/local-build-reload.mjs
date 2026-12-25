@@ -6,7 +6,7 @@ export function registerLocalBuildReload(api, buildId, fetcher = fetch) {
     if (checking) return;
     checking = true;
     try {
-      const response = await fetcher(api.runtime.getURL("__local_build.json"), { cache: "no-store" });
+      const response = await fetcher(api.runtime.getURL("local-build.json"), { cache: "no-store" });
       if (!response.ok) return;
       const marker = await response.json();
       if (typeof marker.id === "string" && marker.id && marker.id !== buildId) {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import { useOpenTabs } from "./open-tabs.mjs";
 import BookmarkEditor from "./BookmarkEditor.vue";
 import BookmarkTrash from "./BookmarkTrash.vue";
 import { trashRequest } from "./trash-client.mjs";
@@ -16,6 +17,24 @@ type Node = chrome.bookmarks.BookmarkTreeNode;
 const tree = ref<Node[]>([]);
 const query = ref("");
 const mode = ref("folders");
+const showingTabs = computed(() => mode.value === "tabs");
+const {
+  tabs,
+  query: tabQuery,
+  groups: tabGroups,
+  loading: tabsLoading,
+  error: tabsError,
+  actionError,
+  refresh,
+  act,
+} = useOpenTabs(showingTabs);
+const search = computed({
+  get: () => (showingTabs.value ? tabQuery.value : query.value),
+  set: (value) => {
+    if (showingTabs.value) tabQuery.value = value;
+    else query.value = value;
+  },
+});
 const folderId = ref("0");
 const website = ref("");
 const limit = ref(100);
@@ -255,12 +274,14 @@ onUnmounted(() => {
 <template>
   <section class="bookmark-view">
     <div class="page-heading">
-      <span class="eyebrow">浏览器收藏 · 随时找回</span>
+      <span class="eyebrow">{{
+        showingTabs ? "所有窗口 · 按网站分组" : "浏览器收藏 · 随时找回"
+      }}</span>
       <div class="bookmark-title">
-        <h1>收藏夹整理，分组等</h1>
+        <h1>收藏夹/Tab</h1>
         <div class="bookmark-heading-actions">
           <label
-            v-if="mode !== 'trash'"
+            v-if="!showingTabs && mode !== 'trash'"
             class="bookmark-delete-toggle"
             for="skip-bookmark-delete-confirm"
             ><span>删除不再确认</span
@@ -276,29 +297,51 @@ onUnmounted(() => {
                 )
               "
           /></label>
-          <button class="text-button" aria-label="刷新收藏夹" @click="reload">
+          <button
+            v-if="showingTabs"
+            class="text-button"
+            aria-label="刷新标签页"
+            @click="
+              actionError = '';
+              refresh();
+            "
+          >
+            刷新
+          </button>
+          <button
+            v-else
+            class="text-button"
+            aria-label="刷新收藏夹"
+            @click="reload"
+          >
             刷新
           </button>
         </div>
       </div>
-      <p>共 {{ all.length }} 个书签，沿着目录找，或按网站看看。</p>
+      <p v-if="showingTabs">
+        共 {{ tabs.length }} 个标签页，点击切换，点 × 关闭。
+      </p>
+      <p v-else>共 {{ all.length }} 个书签，沿着目录找，或按网站看看。</p>
     </div>
     <div v-if="mode !== 'trash'" class="search-box">
-      <span aria-hidden="true">⌕</span
-      ><input
-        v-model="query"
-        aria-label="搜索浏览器书签"
-        placeholder="搜索标题、网址或文件夹…"
-      /><button
-        v-if="query"
+      <span aria-hidden="true">⌕</span>
+      <input
+        v-model="search"
+        :aria-label="showingTabs ? '搜索标签页' : '搜索浏览器书签'"
+        :placeholder="
+          showingTabs ? '搜索标签页标题或网址…' : '搜索标题、网址或文件夹…'
+        "
+      />
+      <button
+        v-if="search"
         class="text-button"
-        aria-label="清空书签搜索"
-        @click="query = ''"
+        aria-label="清空搜索"
+        @click="search = ''"
       >
         清空
       </button>
     </div>
-    <nav class="category-tabs" aria-label="收藏夹展示方式">
+    <nav class="category-tabs" aria-label="收藏夹和标签页">
       <button
         :class="{ active: mode === 'folders' }"
         :aria-pressed="mode === 'folders'"
@@ -313,6 +356,13 @@ onUnmounted(() => {
         按网站分组
       </button>
       <button
+        :class="{ active: showingTabs }"
+        :aria-pressed="showingTabs"
+        @click="chooseMode('tabs')"
+      >
+        打开的 Tab
+      </button>
+      <button
         :class="{ active: mode === 'trash' }"
         :aria-pressed="mode === 'trash'"
         @click="chooseMode('trash')"
@@ -320,13 +370,61 @@ onUnmounted(() => {
         回收站
       </button>
     </nav>
-    <p v-if="error" role="alert" class="error-message">{{ error }}</p>
-    <p v-if="notice" role="status" class="success-message">{{ notice }}</p>
-    <p v-if="loading" class="empty-state" role="status">
+    <template v-if="showingTabs">
+      <p v-if="tabsError || actionError" role="alert" class="error-message">
+        {{ tabsError || actionError }}
+      </p>
+      <p v-if="tabsLoading" class="empty-state" role="status">
+        正在读取标签页…
+      </p>
+      <p v-else-if="!tabsError && !tabGroups.length" class="empty-state">
+        {{ tabQuery.trim() ? "没有找到匹配的标签页" : "没有打开的标签页" }}
+      </p>
+      <details
+        v-for="group in tabGroups"
+        :key="group.id"
+        open
+        class="tab-group"
+      >
+        <summary>{{ group.id }}（{{ group.items.length }}）</summary>
+        <article
+          v-for="tab in group.items"
+          :key="tab.id"
+          class="bookmark-entry"
+        >
+          <button
+            class="bookmark-row"
+            :title="tab.url"
+            @click="act(tab.id, 'focus')"
+          >
+            <span class="bookmark-copy">
+              <strong>{{ tab.title || tab.url || "未命名标签页" }}</strong>
+              <small>{{ tab.url }}</small>
+            </span>
+            <span v-if="tab.active" class="tab-active">窗口活动页</span>
+          </button>
+          <button
+            class="bookmark-delete"
+            :aria-label="`关闭标签页 ${tab.title || tab.url || tab.id}`"
+            title="关闭标签页"
+            @click="act(tab.id, 'close')"
+          >
+            ×
+          </button>
+        </article>
+      </details>
+    </template>
+    <p v-if="!showingTabs && error" role="alert" class="error-message">
+      {{ error }}
+    </p>
+    <p v-if="!showingTabs && notice" role="status" class="success-message">
+      {{ notice }}
+    </p>
+    <p v-if="!showingTabs && loading" class="empty-state" role="status">
       正在读取浏览器收藏夹…
     </p>
     <BookmarkTrash v-if="mode === 'trash'" @restored="reload" />
-    <template v-else-if="!loading">
+    <template v-else-if="!showingTabs && !loading">
       <nav
         v-if="mode === 'folders' && !query.trim()"
         class="bookmark-breadcrumb"
@@ -532,6 +630,22 @@ onUnmounted(() => {
   </section>
 </template>
 <style scoped>
+.category-tabs button {
+  flex: 1 0 auto;
+  padding-inline: 2px;
+}
+.tab-group summary {
+  cursor: pointer;
+  color: #48684a;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  padding: 6px 0 10px;
+}
+.tab-active {
+  color: #467553;
+  font-size: 10px;
+}
+
 .bookmark-delete-toggle {
   display: flex;
   align-items: center;
